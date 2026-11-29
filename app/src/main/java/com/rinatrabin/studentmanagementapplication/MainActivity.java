@@ -1,0 +1,99 @@
+package com.rinatrabin.studentmanagementapplication;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+public class MainActivity extends AppCompatActivity {
+
+    private TextView tvStudentName;
+    private TextView tvGrade;
+    private EditText etGrade;
+    private Button btnUpdateGrade;
+
+    //OLD: private Student student;
+    private StudentViewModel viewModel;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initViews();
+
+        //OLD: student = new Student("Daniel", "Cohen", 85);
+        viewModel = new ViewModelProvider(this)
+                .get(StudentViewModel.class);
+
+
+        displayStudent();
+
+        btnUpdateGrade.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        updateGrade();
+                    }
+                });
+    }
+
+    private void initViews() {
+        tvStudentName = findViewById(R.id.tvStudentName);
+        tvGrade = findViewById(R.id.tvGrade);
+        etGrade = findViewById(R.id.etGrade);
+        btnUpdateGrade = findViewById(R.id.btnUpdateGrade);
+    }
+
+    private void displayStudent() {
+
+        //NEW:
+        Student student = viewModel.getStudent();
+
+        tvStudentName.setText(
+                student.getFirstName() + " " +
+                        student.getLastName());
+
+        tvGrade.setText(
+                String.valueOf(student.getGrade()));
+    }
+
+    private void updateGrade() {
+        String input = etGrade.getText().toString().trim();
+
+        try {
+            int grade = Integer.parseInt(input);
+
+            /* OLD:
+            if (grade < 0 || grade > 100) {
+                etGrade.setError("Grade must be 0-100");
+                return;
+            }
+
+
+            student.setGrade(grade);
+
+            displayStudent();
+
+            etGrade.setText("");
+             */
+
+            if (viewModel.updateGrade(grade)) {
+
+                displayStudent();
+                etGrade.setText("");
+
+            } else {
+                etGrade.setError("Grade must be 0-100");
+            }
+
+
+        } catch (NumberFormatException e) {
+            etGrade.setError("Enter a valid grade");
+        }
+    }
+}
