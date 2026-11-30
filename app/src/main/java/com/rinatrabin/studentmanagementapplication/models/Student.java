@@ -1,4 +1,4 @@
-package com.rinatrabin.studentmanagementapplication;
+package com.rinatrabin.studentmanagementapplication.models;
 
 public class Student {
 

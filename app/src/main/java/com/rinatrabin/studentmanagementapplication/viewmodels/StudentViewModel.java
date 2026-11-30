@@ -1,20 +1,22 @@
-package com.rinatrabin.studentmanagementapplication;
+package com.rinatrabin.studentmanagementapplication.viewmodels;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import androidx.lifecycle.ViewModel;
+import com.rinatrabin.studentmanagementapplication.models.Student;
+import com.rinatrabin.studentmanagementapplication.repositories.StudentRepository;
 
 public class StudentViewModel extends ViewModel {
 
     //private Student student =
     //        new Student("Daniel", "Cohen", 85);
-    private MutableLiveData<Student> student =
-            new MutableLiveData<>(new Student("Daniel", "Cohen", 85));
+
+    private final StudentRepository repository =
+            StudentRepository.getInstance();
 
     public LiveData<Student> getStudent() {
-        return student;
+        return repository.getStudent();
     }
 
     public boolean updateGrade(int grade) {
@@ -24,7 +26,7 @@ public class StudentViewModel extends ViewModel {
         }
 
         //student.setGrade(grade);
-        Student currentStudent = student.getValue();
+        Student currentStudent = repository.getStudent().getValue();
 
         if (currentStudent == null) {
             return false;
@@ -36,7 +38,8 @@ public class StudentViewModel extends ViewModel {
                 grade
         );
 
-        student.setValue(updatedStudent);
+        //OLD: student.setValue(updatedStudent);
+        repository.updateStudent(updatedStudent);
 
         return true;
     }

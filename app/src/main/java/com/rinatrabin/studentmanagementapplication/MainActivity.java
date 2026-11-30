@@ -10,6 +10,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.rinatrabin.studentmanagementapplication.models.Student;
+import com.rinatrabin.studentmanagementapplication.viewmodels.StudentViewModel;
+
 public class MainActivity extends AppCompatActivity {
 
     private TextView tvStudentName;
