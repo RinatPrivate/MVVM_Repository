@@ -7,6 +7,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 public class MainActivity extends AppCompatActivity {
@@ -31,7 +32,9 @@ public class MainActivity extends AppCompatActivity {
                 .get(StudentViewModel.class);
 
 
-        displayStudent();
+        observeStudent();
+
+//        displayStudent();
 
         btnUpdateGrade.setOnClickListener(
                 new View.OnClickListener() {
@@ -49,10 +52,23 @@ public class MainActivity extends AppCompatActivity {
         btnUpdateGrade = findViewById(R.id.btnUpdateGrade);
     }
 
-    private void displayStudent() {
+    private void observeStudent() {
+
+        viewModel.getStudent().observe(this,
+                new Observer<Student>() {
+
+                    @Override
+                    public void onChanged(Student student) {
+
+                        displayStudent(student);
+                    }
+                });
+    }
+
+    private void displayStudent(Student student) {
 
         //NEW:
-        Student student = viewModel.getStudent();
+        //Student student = viewModel.getStudent().getValue();
 
         tvStudentName.setText(
                 student.getFirstName() + " " +
@@ -84,7 +100,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (viewModel.updateGrade(grade)) {
 
-                displayStudent();
+//                displayStudent();
                 etGrade.setText("");
 
             } else {
