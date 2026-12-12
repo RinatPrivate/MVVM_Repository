@@ -29,6 +29,7 @@ public class StudentViewModel extends ViewModel {
 
     public StudentViewModel() {
 
+        /*
         FirebaseUser user = FirebaseAuth.getInstance()
                 .getCurrentUser();
 
@@ -40,6 +41,9 @@ public class StudentViewModel extends ViewModel {
         }
 
         repository = new StudentRepository(user.getUid());
+        */
+
+        repository = new StudentRepository("userUID");
 
         loadStudent();
     }
