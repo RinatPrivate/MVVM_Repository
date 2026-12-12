@@ -2,6 +2,7 @@ package com.rinatrabin.studentmanagementapplication.models;
 
 public class Student {
 
+    private String id;
     private String firstName;
     private String lastName;
     private int grade;
@@ -15,6 +16,10 @@ public class Student {
     public Student() {
     }
 
+    public String getId() {
+        return id;
+    }
+
     public String getFirstName() {
         return firstName;
     }
@@ -25,6 +30,10 @@ public class Student {
 
     public int getGrade() {
         return grade;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public void setFirstName(String firstName) {

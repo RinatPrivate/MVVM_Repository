@@ -7,6 +7,8 @@ import com.rinatrabin.studentmanagementapplication.callbacks.DataCallback;
 import com.rinatrabin.studentmanagementapplication.dao.StudentDAO;
 import com.rinatrabin.studentmanagementapplication.models.Student;
 
+import java.util.List;
+
 public class StudentRepository {
 
     private final StudentDAO dao;
@@ -20,15 +22,35 @@ public class StudentRepository {
     public void getStudent(
             String studentId,
             DataCallback<Student> callback) {
-                dao.getStudent(studentId, callback);
-            }
+        dao.getStudent(studentId, callback);
+    }
 
     // Update a student's grade
     public void updateGrade(
             String studentId,
             int grade,
             DataCallback<Void> callback) {
-                dao.updateGrade(studentId, grade, callback);
-            }
+        dao.updateGrade(studentId, grade, callback);
+    }
+
+    public void getStudents(
+            DataCallback<List<Student>> callback) {
+
+        dao.getStudents(callback);
+    }
+
+    public void addStudent(
+            Student student,
+            DataCallback<Void> callback) {
+
+        dao.addStudent(student, callback);
+    }
+
+    public void deleteStudent(
+            String studentId,
+            DataCallback<Void> callback) {
+
+        dao.deleteStudent(studentId, callback);
+    }
 }
 

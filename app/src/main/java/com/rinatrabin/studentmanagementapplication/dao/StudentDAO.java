@@ -1,5 +1,12 @@
 package com.rinatrabin.studentmanagementapplication.dao;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+
+import com.google.firebase.firestore.QuerySnapshot;
+
 import androidx.annotation.NonNull;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -97,5 +104,105 @@ public class StudentDAO {
         return error != null ? error :
                 new Exception("Operation cancelled");
     }
+
+    public void getStudents(
+            DataCallback<List<Student>> callback) {
+
+        students.get()
+                .addOnCompleteListener(
+                        new OnCompleteListener<QuerySnapshot>() {
+
+                            @Override
+                            public void onComplete(
+                                    @NonNull Task<QuerySnapshot> task) {
+
+                                if (!task.isSuccessful()) {
+
+                                    callback.onError(getError(task));
+                                    return;
+                                }
+
+                                try {
+
+                                    List<Student> studentList =
+                                            new ArrayList<>();
+
+                                    for (DocumentSnapshot document :
+                                            task.getResult()) {
+
+                                        Student student =
+                                                document.toObject(Student.class);
+
+                                        if (student != null) {
+
+                                            student.setId(document.getId());
+
+                                            studentList.add(student);
+                                        }
+                                    }
+
+                                    callback.onSuccess(studentList);
+
+                                } catch (RuntimeException e) {
+
+                                    callback.onError(e);
+                                }
+                            }
+                        });
+    }
+
+    public void addStudent(
+            Student student,
+            DataCallback<Void> callback) {
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("firstName", student.getFirstName());
+        data.put("lastName", student.getLastName());
+        data.put("grade", student.getGrade());
+
+        students.document()
+                .set(data)
+                .addOnCompleteListener(
+                        new OnCompleteListener<Void>() {
+
+                            @Override
+                            public void onComplete(@NonNull Task<Void> task) {
+
+                                if (task.isSuccessful()) {
+
+                                    callback.onSuccess(null);
+
+                                } else {
+
+                                    callback.onError(getError(task));
+                                }
+                            }
+                        });
+    }
+
+    public void deleteStudent(
+            String studentId,
+            DataCallback<Void> callback) {
+
+        students.document(studentId)
+                .delete()
+                .addOnCompleteListener(
+                        new OnCompleteListener<Void>() {
+
+                            @Override
+                            public void onComplete(@NonNull Task<Void> task) {
+
+                                if (task.isSuccessful()) {
+
+                                    callback.onSuccess(null);
+
+                                } else {
+
+                                    callback.onError(getError(task));
+                                }
+                            }
+                        });
+        }
 }
 

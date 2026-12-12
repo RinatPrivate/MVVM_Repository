@@ -47,7 +47,7 @@ public class MainActivity extends AppCompatActivity {
 
         setListeners();
 
-        updateButtonState();/
+        updateButtonState();
     }
 
     private void initViews() {
