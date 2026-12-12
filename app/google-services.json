@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "1016468813835",
+    "project_id": "rinat2027project",
+    "storage_bucket": "rinat2027project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1016468813835:android:a6d282cbc64248213d6f0e",
+        "android_client_info": {
+          "package_name": "com.katza.myfirstfirebaseapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNTNnogkXFjav8w6zncJEcKaAaS6j_7So"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1016468813835:android:fe06f6157ea2109f3d6f0e",
+        "android_client_info": {
+          "package_name": "com.rabin.firebasefirestoreapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNTNnogkXFjav8w6zncJEcKaAaS6j_7So"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1016468813835:android:4ce425fef404e6113d6f0e",
+        "android_client_info": {
+          "package_name": "com.rinatrabin.studentmanagementapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNTNnogkXFjav8w6zncJEcKaAaS6j_7So"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
