@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.rinatrabin.studentmanagementapplication.callbacks.DataCallback;
+import com.rinatrabin.studentmanagementapplication.callbacks.DataSubscription;
 import com.rinatrabin.studentmanagementapplication.dao.StudentDAO;
 import com.rinatrabin.studentmanagementapplication.models.Student;
 
@@ -52,5 +53,12 @@ public class StudentRepository {
 
         dao.deleteStudent(studentId, callback);
     }
+
+    public DataSubscription listenToStudents(
+            DataCallback<List<Student>> callback) {
+
+        return dao.listenToStudents(callback);
+    }
+
 }
 

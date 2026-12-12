@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-
+import com.rinatrabin.studentmanagementapplication.callbacks.DataSubscription;
 import com.rinatrabin.studentmanagementapplication.models.Student;
 import com.rinatrabin.studentmanagementapplication.callbacks.DataCallback;
 import com.rinatrabin.studentmanagementapplication.repositories.StudentRepository;
@@ -15,6 +13,12 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class StudentsViewModel extends ViewModel {
+
+    private DataSubscription subscription;
+
+    private boolean waitingForSnapshot = false;
+    private boolean writing = false;
+    private boolean cleared = false;
 
     private final MutableLiveData<List<Student>> students =
             new MutableLiveData<>(new ArrayList<>());
@@ -60,9 +64,15 @@ public class StudentsViewModel extends ViewModel {
         return errorMessage;
     }
 
+    private void updateLoadingState() {
+
+        isUpdating.setValue(
+                waitingForSnapshot || writing);
+    }
+
     private boolean beginOperation() {
 
-        if (repository == null) {
+        if (repository == null || cleared) {
             return false;
         }
 
@@ -70,22 +80,96 @@ public class StudentsViewModel extends ViewModel {
             return false;
         }
 
+        if (subscription == null) {
+
+            errorMessage.setValue(
+                    "Reload students before updating");
+
+            return false;
+        }
+
         errorMessage.setValue("");
-        isUpdating.setValue(true);
+
+        // Old:
+        // isUpdating.setValue(true);
+
+        // New: Set writing to true and update loading state
+        writing = true;
+        updateLoadingState();
 
         return true;
     }
 
     public void loadStudents() {
 
+        if (repository == null || cleared ||
+                Boolean.TRUE.equals(isUpdating.getValue())) {
+            return;
+        }
+
+        stopListening();
+
+        errorMessage.setValue("");
+
+        waitingForSnapshot = true;
+
+        updateLoadingState();
+
+        subscription = repository.listenToStudents(
+                new DataCallback<List<Student>>() {
+
+                    @Override
+                    public void onSuccess(List<Student> result) {
+
+                        if (cleared) {
+                            return;
+                        }
+
+                        students.setValue(result);
+
+                        waitingForSnapshot = false;
+
+                        updateLoadingState();
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+
+                        if (cleared) {
+                            return;
+                        }
+
+                        stopListening();
+
+                        errorMessage.setValue(e.getMessage());
+
+                        waitingForSnapshot = false;
+
+                        updateLoadingState();
+                    }
+                });
+    }
+
+    private void stopListening() {
+
+        if (subscription != null) {
+
+            subscription.remove();
+
+            subscription = null;
+        }
+    }
+
+    public void loadStudentsOld() {
+
         if (!beginOperation()) {
             return;
         }
 
-        refreshStudents(false);
+        refreshStudents_toBeDeleted(false);
     }
 
-    private void refreshStudents(boolean afterWrite) {
+    private void refreshStudents_toBeDeleted(boolean afterWrite) {
 
         repository.getStudents(
                 new DataCallback<List<Student>>() {
@@ -176,16 +260,46 @@ public class StudentsViewModel extends ViewModel {
             @Override
             public void onSuccess(Void result) {
 
-                refreshStudents(true);
+                // old:
+                // refreshStudents_toBeDeleted(true);
+
+                // new: Set writing to false and update loading state
+                if (cleared) {
+                    return;
+                }
+                writing = false;
+                updateLoadingState();
             }
 
             @Override
             public void onError(Exception e) {
 
+                if (cleared) {
+                    return;
+                }
+
                 errorMessage.setValue(e.getMessage());
-                isUpdating.setValue(false);
+
+                // old:
+                // isUpdating.setValue(false);
+
+                // new: Set writing to false and update loading state
+                writing = false;
+                updateLoadingState();
             }
         };
     }
+
+    // Override the onCleared method to clean up resources when the ViewModel is destroyed
+    @Override
+    protected void onCleared() {
+
+        cleared = true;
+
+        stopListening();
+
+        super.onCleared();
+    }
+
 }
 

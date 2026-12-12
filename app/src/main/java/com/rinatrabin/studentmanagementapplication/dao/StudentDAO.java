@@ -7,6 +7,12 @@ import java.util.HashMap;
 
 import com.google.firebase.firestore.QuerySnapshot;
 
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import com.rinatrabin.studentmanagementapplication.callbacks.DataSubscription;
+
 import androidx.annotation.NonNull;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -204,5 +210,69 @@ public class StudentDAO {
                             }
                         });
         }
+
+    public DataSubscription listenToStudents(
+            DataCallback<List<Student>> callback) {
+
+        // 1. Listen to real-time updates in the "students" collection
+        ListenerRegistration registration =
+                students.addSnapshotListener(
+                        new EventListener<QuerySnapshot>() {
+
+                            // 2. Handle real-time updates to the "students" collection
+                            @Override
+                            public void onEvent(
+                                    QuerySnapshot snapshots,
+                                    FirebaseFirestoreException error) {
+
+                                if (error != null) {
+
+                                    callback.onError(error);
+                                    return;
+                                }
+
+                                if (snapshots == null) {
+                                    return;
+                                }
+
+                                // 3. Convert the QuerySnapshot to a list of Student objects
+                                List<Student> studentList = new ArrayList<>();
+
+                                try {
+
+                                    for (DocumentSnapshot document : snapshots) {
+
+                                        Student student =
+                                                document.toObject(Student.class);
+
+                                        if (student != null) {
+
+                                            student.setId(document.getId());
+
+                                            studentList.add(student);
+                                        }
+                                    }
+
+                                } catch (RuntimeException e) {
+
+                                    callback.onError(e);
+                                    return;
+                                }
+
+                                // 4. Notify the callback with the updated list of students
+                                callback.onSuccess(studentList);
+                            }
+                        });
+
+        return new DataSubscription() {
+
+            @Override
+            public void remove() {
+
+                // 5. Remove the listener when no longer needed
+                registration.remove();
+            }
+        };
+    }
 }
 
