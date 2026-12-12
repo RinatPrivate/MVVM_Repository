@@ -19,6 +19,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvGrade;
     private EditText etGrade;
     private Button btnUpdateGrade;
+    private TextView tvError;
 
     //OLD: private Student student;
     private StudentViewModel viewModel;
@@ -36,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
 
 
         observeStudent();
+        observeErrors();
 
 //        displayStudent();
 
@@ -53,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         tvGrade = findViewById(R.id.tvGrade);
         etGrade = findViewById(R.id.etGrade);
         btnUpdateGrade = findViewById(R.id.btnUpdateGrade);
+        tvError = findViewById(R.id.tvError);
     }
 
     private void observeStudent() {
@@ -64,6 +67,27 @@ public class MainActivity extends AppCompatActivity {
                     public void onChanged(Student student) {
 
                         displayStudent(student);
+                    }
+                });
+    }
+
+    private void observeErrors() {
+
+        viewModel.getErrorMessage().observe(this,
+                new Observer<String>() {
+
+                    @Override
+                    public void onChanged(String message) {
+
+                        if (message == null || message.isEmpty()) {
+
+                            tvError.setVisibility(View.GONE);
+
+                        } else {
+
+                            tvError.setText(message);
+                            tvError.setVisibility(View.VISIBLE);
+                        }
                     }
                 });
     }
@@ -101,14 +125,15 @@ public class MainActivity extends AppCompatActivity {
             etGrade.setText("");
              */
 
-            if (viewModel.updateGrade(grade)) {
-
-//                displayStudent();
-                etGrade.setText("");
-
-            } else {
-                etGrade.setError("Grade must be 0-100");
-            }
+//            if (viewModel.updateGrade(grade)) {
+//
+////                displayStudent();
+//                etGrade.setText("");
+//
+//            } else {
+//                etGrade.setError("Grade must be 0-100");
+//            }
+            viewModel.updateGrade(grade);
 
 
         } catch (NumberFormatException e) {

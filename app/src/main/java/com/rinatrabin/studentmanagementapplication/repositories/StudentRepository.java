@@ -3,33 +3,32 @@ package com.rinatrabin.studentmanagementapplication.repositories;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.rinatrabin.studentmanagementapplication.callbacks.DataCallback;
+import com.rinatrabin.studentmanagementapplication.dao.StudentDAO;
 import com.rinatrabin.studentmanagementapplication.models.Student;
 
 public class StudentRepository {
 
-    private static final StudentRepository instance =
-            new StudentRepository();
+    private final StudentDAO dao;
 
-    // Data source
-    private final MutableLiveData<Student> student =
-            new MutableLiveData<>();
+    public StudentRepository(String uid) {
 
-    private StudentRepository() {
-        student.setValue(
-                new Student("Daniel", "Cohen", 85)
-        );
+        dao = new StudentDAO(uid);
     }
 
-    public static StudentRepository getInstance() {
-        return instance;
-    }
+    // Retrieve a student by ID
+    public void getStudent(
+            String studentId,
+            DataCallback<Student> callback) {
+                dao.getStudent(studentId, callback);
+            }
 
-    public LiveData<Student> getStudent() {
-        return student;
-    }
-
-    public void updateStudent(Student updatedStudent) {
-
-        student.setValue(updatedStudent);
-    }
+    // Update a student's grade
+    public void updateGrade(
+            String studentId,
+            int grade,
+            DataCallback<Void> callback) {
+                dao.updateGrade(studentId, grade, callback);
+            }
 }
+
