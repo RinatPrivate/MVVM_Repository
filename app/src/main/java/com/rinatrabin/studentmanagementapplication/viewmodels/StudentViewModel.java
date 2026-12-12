@@ -20,6 +20,9 @@ public class StudentViewModel extends ViewModel {
     private final MutableLiveData<String> errorMessage =
             new MutableLiveData<>("");
 
+    private final MutableLiveData<Boolean> isUpdating =
+            new MutableLiveData<>(false);
+
         //private Student student =
     //        new Student("Daniel", "Cohen", 85);
 
@@ -56,13 +59,19 @@ public class StudentViewModel extends ViewModel {
         return errorMessage;
     }
 
+    public LiveData<Boolean> getIsUpdating() {
+        return isUpdating;
+    }
+
     public void loadStudent() {
 
-        if (repository == null) {
+        if (repository == null ||
+                Boolean.TRUE.equals(isUpdating.getValue())) {
             return;
         }
 
         errorMessage.setValue("");
+        isUpdating.setValue(true);
 
         repository.getStudent(STUDENT_ID,
                 new DataCallback<Student>() {
@@ -71,18 +80,24 @@ public class StudentViewModel extends ViewModel {
                     public void onSuccess(Student result) {
 
                         student.setValue(result);
+                        isUpdating.setValue(false);
                     }
 
                     @Override
                     public void onError(Exception e) {
 
                         errorMessage.setValue(e.getMessage());
+                        isUpdating.setValue(false);
                     }
                 });
     }
 
 
     public void updateGrade(int grade) {
+
+        if (Boolean.TRUE.equals(isUpdating.getValue())) {
+            return;
+        }
 
         if (grade < 0 || grade > 100) {
 //            return false;
@@ -104,6 +119,7 @@ public class StudentViewModel extends ViewModel {
         }
 
         errorMessage.setValue("");
+        isUpdating.setValue(true);
 
 //        Student updatedStudent = new Student(
 //                currentStudent.getFirstName(),
@@ -129,12 +145,14 @@ public class StudentViewModel extends ViewModel {
                         );
 
                         student.setValue(updatedStudent);
+                        isUpdating.setValue(false);
                     }
 
                     @Override
                     public void onError(Exception e) {
 
                         errorMessage.setValue(e.getMessage());
+                        isUpdating.setValue(false);
                     }
                 });
 

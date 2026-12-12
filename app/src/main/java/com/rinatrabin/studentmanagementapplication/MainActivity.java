@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +21,8 @@ public class MainActivity extends AppCompatActivity {
     private EditText etGrade;
     private Button btnUpdateGrade;
     private TextView tvError;
+    private ProgressBar progressBar;
+    private Button btnReload;
 
     //OLD: private Student student;
     private StudentViewModel viewModel;
@@ -38,16 +41,13 @@ public class MainActivity extends AppCompatActivity {
 
         observeStudent();
         observeErrors();
+        observeUpdating();
 
 //        displayStudent();
 
-        btnUpdateGrade.setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        updateGrade();
-                    }
-                });
+        setListeners();
+
+        updateButtonState();/
     }
 
     private void initViews() {
@@ -56,6 +56,28 @@ public class MainActivity extends AppCompatActivity {
         etGrade = findViewById(R.id.etGrade);
         btnUpdateGrade = findViewById(R.id.btnUpdateGrade);
         tvError = findViewById(R.id.tvError);
+        progressBar = findViewById(R.id.progressBar);
+        btnReload = findViewById(R.id.btnReload);
+    }
+
+    private void setListeners() {
+        btnUpdateGrade.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        updateGrade();
+                    }
+                });
+
+        btnReload.setOnClickListener(
+                new View.OnClickListener() {
+
+                    @Override
+                    public void onClick(View v) {
+
+                        viewModel.loadStudent();
+                    }
+                });
     }
 
     private void observeStudent() {
@@ -92,6 +114,29 @@ public class MainActivity extends AppCompatActivity {
                 });
     }
 
+    // Observe the isUpdating LiveData to show/hide the progress bar and enable/disable buttons
+    private void observeUpdating() {
+
+        viewModel.getIsUpdating().observe(this,
+                new Observer<Boolean>() {
+
+                    @Override
+                    public void onChanged(Boolean updating) {
+
+                        if (Boolean.TRUE.equals(updating)) {
+
+                            progressBar.setVisibility(View.VISIBLE);
+
+                        } else {
+
+                            progressBar.setVisibility(View.GONE);
+                        }
+
+                        updateButtonState();
+                    }
+                });
+    }
+
     private void displayStudent(Student student) {
 
         //NEW:
@@ -103,6 +148,20 @@ public class MainActivity extends AppCompatActivity {
 
         tvGrade.setText(
                 String.valueOf(student.getGrade()));
+    }
+
+    private void updateButtonState() {
+
+        boolean updating = Boolean.TRUE.equals(
+                viewModel.getIsUpdating().getValue());
+
+        boolean studentLoaded =
+                viewModel.getStudent().getValue() != null;
+
+        btnUpdateGrade.setEnabled(
+                !updating && studentLoaded);
+
+        btnReload.setEnabled(!updating);
     }
 
     private void updateGrade() {
