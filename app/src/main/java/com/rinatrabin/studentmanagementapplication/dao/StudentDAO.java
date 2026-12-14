@@ -209,7 +209,71 @@ public class StudentDAO {
                                 }
                             }
                         });
-        }
+    }
+
+    public DataSubscription listenToStudent(
+            String studentId,
+            DataCallback<Student> callback) {
+
+        // .addSnapshotListener אנחנו נרשמים להאזנה למסמך של תלמיד מסוים
+        ListenerRegistration registration =
+                students.document(studentId)
+                        .addSnapshotListener(
+                                new EventListener<DocumentSnapshot>() {
+
+                                    @Override
+                                    // Firebase מפעיל את המתודה בעת קבלת תמונת המצב הראשונית ובעקבות עדכונים רלוונטיים
+                                    public void onEvent(
+                                            DocumentSnapshot snapshot,
+                                            FirebaseFirestoreException error) {
+
+                                        if (error != null) {
+
+                                            callback.onError(error);
+                                            return;
+                                        }
+
+                                        if (snapshot == null) {
+                                            return;
+                                        }
+
+                                        Student student;
+
+                                        try {
+
+                                            // המרת המסמך לאובייקט
+                                            student = snapshot.toObject(Student.class);
+
+                                        } catch (RuntimeException e) {
+
+                                            callback.onError(e);
+                                            return;
+                                        }
+
+                                        if (student != null) {
+
+                                            // העברת הנתונים לשכבה הבאה
+                                            callback.onSuccess(student);
+
+                                        } else {
+
+                                            callback.onError(
+                                                    new Exception("Student not found"));
+                                        }
+                                    }
+                                });
+
+        // מתן אפשרות להפסקת ההאזנה
+        // אנחנו מחזירים אובייקט שמממש את הממשק DataSubscription, מבלי לחשוף את האובייקט ListenerRegistration לשכבות האחרות.
+        return new DataSubscription() {
+
+            @Override
+            public void remove() {
+
+                registration.remove();
+            }
+        };
+    }
 
     public DataSubscription listenToStudents(
             DataCallback<List<Student>> callback) {
@@ -275,4 +339,3 @@ public class StudentDAO {
         };
     }
 }
-

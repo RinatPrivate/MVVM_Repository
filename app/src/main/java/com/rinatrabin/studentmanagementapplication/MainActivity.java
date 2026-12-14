@@ -88,7 +88,13 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onChanged(Student student) {
 
-                        displayStudent(student);
+                        if (student != null) {
+                            displayStudent(student);
+                        } else {
+                            tvStudentName.setText("");
+                            tvGrade.setText("");
+                        }
+                        updateButtonState();
                     }
                 });
     }

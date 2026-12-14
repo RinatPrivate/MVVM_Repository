@@ -54,6 +54,13 @@ public class StudentRepository {
         dao.deleteStudent(studentId, callback);
     }
 
+    public DataSubscription listenToStudent(
+            String studentId,
+            DataCallback<Student> callback) {
+
+        return dao.listenToStudent(studentId, callback);
+    }
+
     public DataSubscription listenToStudents(
             DataCallback<List<Student>> callback) {
 
